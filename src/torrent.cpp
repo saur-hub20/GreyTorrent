@@ -1,34 +1,45 @@
 #include "parser.cpp"
+#include "sha1.hpp"
 #include <cassert>
+#include <cstddef>
 #include <cstring>
 #include <fstream>
 #include <iomanip>
 #include <ostream>
 #include <string>
 #include <vector>
-// announce
-// announce-list
-//
-// info
-// files{name,length}/length
-// name
-// piece length
-// pieces
 char hex_char(unsigned char c) {
-    c&=0xf;
-    if (c>=0&&c<10) c+='0';
-    else c+='a';
-    return c;
+    c &= 0xf;
+    return "0123456789abcdef"[c];
 }
-std::string to_hex(const std::string& hex_str) {
+unsigned char byte_from_hex(char c) {
+    if (c>='0'&&c<='9') return c-'0';
+    if (c>='a'&&c<='f') return c-'a'+10;
+    if (c>='A'&&c<='F') return c-'A'+10;
+    assert(0);
+}
+
+std::string to_hex(const std::string& byte_str) {
     std::string out;
-    for (unsigned char c:hex_str) {
-        out+=hex_char(c>>4);
-        out+=hex_char(c);
+    out.reserve(byte_str.size()*2);
+    for (unsigned char c:byte_str) {
+        out += hex_char(c>>4);
+        out += hex_char(c);
     }
     return out;
 }
 
+std::string hex_to_bytes(const std::string& hex_str) {
+    if (hex_str.size()%2!=0) return ""; 
+    std::string out;
+    out.reserve(hex_str.size()/2);
+    for (size_t i=0;i<hex_str.size();i+=2) {
+        unsigned char high=byte_from_hex(hex_str[i]);
+        unsigned char low=byte_from_hex(hex_str[i+1]);
+        out+=static_cast<char>((high<<4)|low);
+    }
+    return out;
+}
 struct File {
     std::string name;
     size_t length;
@@ -59,6 +70,9 @@ public:
         for (int i=0;i<hash_str.size();i+=20) {
             hashes.push_back(hash_str.substr(i,20));
         }
+        SHA1 sh;
+        sh.update(to["info"].get_bencode());
+        infoHash=hex_to_bytes(sh.final());
         piece_length=to["info"]["piece length"];
         if (to["info"].dict().count("length")) {
             files.push_back({to["info"]["name"],to["info"]["length"]});
@@ -86,7 +100,6 @@ std::string toHex(const std::string& input) {
 
 std::ostream& operator<<(std::ostream& out, const TorrentFile& tf) {
     out<<"Torrent Name: "<<tf.name<<"\n";
-    out<<"Info Hash:    "<<toHex(tf.infoHash)<<"\n";
     out<<"Piece Length: "<<tf.piece_length<<" bytes\n";
     out<<"Total Pieces: "<<tf.hashes.size()<<"\n";
     out<<"\nTrackers (Announce List):\n";
@@ -97,6 +110,7 @@ std::ostream& operator<<(std::ostream& out, const TorrentFile& tf) {
         }
         out<<"\n";
     }
+    out<<"Info Hash:    "<<toHex(tf.infoHash)<<"\n";
     out<<"\nFiles:\n";
     for (const auto& file:tf.files) {
         out<<"  - "<<std::setw(10)<<file.length<<" bytes | ";

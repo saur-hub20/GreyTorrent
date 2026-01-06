@@ -101,7 +101,7 @@ public:
         assert(tot==TorrentObjectType::STR);
         return value_str;
     }
-    std::string get_bencode() {
+    std::string get_bencode() const {
         std::stringstream ss;
         switch (tot) {
             case TorrentObjectType::INT:
