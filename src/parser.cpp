@@ -6,6 +6,7 @@
 #include <iterator>
 #include <map>
 #include <ostream>
+#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -17,6 +18,29 @@ enum class TorrentObjectType {
     END,
     INVALID,
 };
+std::ostream& operator<<(std::ostream& out,TorrentObjectType tot) {
+    switch (tot) {
+        case TorrentObjectType::INT:
+            out<<"INT"<<std::endl;
+            break;
+        case TorrentObjectType::DICT:
+            out<<"DICT"<<std::endl;
+            break;
+        case TorrentObjectType::LIST:
+            out<<"LIST"<<std::endl;
+            break;
+        case TorrentObjectType::STR:
+            out<<"STR"<<std::endl;
+            break;
+        case TorrentObjectType::END:
+            out<<"END"<<std::endl;
+            break;
+        case TorrentObjectType::INVALID:
+            out<<"INVALID"<<std::endl;
+            break;
+    }
+    return out;
+}
 void printBinString(std::ostream& out,const std::string& str) {
     for (auto c:str) {
         if (std::isprint(c)) {
@@ -29,12 +53,83 @@ void printBinString(std::ostream& out,const std::string& str) {
 }
 class TorrentObject;
 class TorrentObject {
-public:
-    TorrentObjectType tot=TorrentObjectType::INVALID;
     size_t value_int;
     std::string value_str;
     std::map<std::string, TorrentObject> value_dict;
     std::vector<TorrentObject> value_list;
+public:
+    TorrentObjectType tot=TorrentObjectType::INVALID;
+    operator size_t() const {
+        assert(tot==TorrentObjectType::INT);
+        return value_int;
+    }
+    const std::map<std::string, TorrentObject>& dict() const {
+        assert(tot==TorrentObjectType::DICT);
+        return value_dict;
+    }
+    const std::vector<TorrentObject>& list() const {
+        assert(tot==TorrentObjectType::LIST);
+        return value_list;
+    }
+    const TorrentObject& operator[](const char* s) const {
+        assert(tot==TorrentObjectType::DICT);
+        if (!value_dict.count(s)) {
+            std::cout<<"the key: \""<<s<<"\" doesn't exist, keys are: "<<std::endl;
+            for (auto&& i:value_dict) {
+                std::cout<<"- "<<'"'<<i.first<<'"'<<std::endl;
+            }
+        } 
+        assert(value_dict.count(s));
+        return value_dict.at(s);
+    }
+    const TorrentObject& operator[](std::string s) const {
+        assert(tot==TorrentObjectType::DICT);
+        if (!value_dict.count(s)) {
+            std::cout<<"the key: \""<<s<<"\" doesn't exist, keys are: "<<std::endl;
+            for (auto&& i:value_dict) {
+                std::cout<<"- "<<'"'<<i.first<<'"'<<std::endl;
+            }
+        } 
+        assert(value_dict.count(s));
+        return value_dict.at(s);
+    }
+    const TorrentObject& operator[](size_t s) const {
+        assert(tot==TorrentObjectType::LIST);
+        return value_list.at(s);
+    }
+    operator std::string() const {
+        assert(tot==TorrentObjectType::STR);
+        return value_str;
+    }
+    std::string get_bencode() {
+        std::stringstream ss;
+        switch (tot) {
+            case TorrentObjectType::INT:
+                ss<<'i'<<value_int<<'e';
+                break;
+            case TorrentObjectType::DICT:
+                ss<<'d';
+                for (auto&& i:value_dict) {
+                    ss<<i.first.length()<<':'<<i.first;
+                    ss<<i.second.get_bencode();
+                }
+                ss<<'e';
+                break;
+            case TorrentObjectType::LIST:
+                ss<<'l';
+                for (auto&& i:value_list) {
+                    ss<<i.get_bencode();
+                }
+                ss<<'e';
+                break;
+            case TorrentObjectType::STR:
+                ss<<value_str.size()<<':'<<value_str;
+                break;
+            default:
+                assert(0);
+        }
+        return ss.str();
+    }
     friend std::ifstream& operator>>(std::ifstream& file,TorrentObject& to) {
         char c;
         file>>c;
