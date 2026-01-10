@@ -1,17 +1,5 @@
 #pragma once
-#include <cassert>
-#include <cctype>
-#include <fstream>
-#include <ios>
-#include <iostream>
-#include <istream>
-#include <iterator>
-#include <map>
-#include <ostream>
-#include <sstream>
-#include <string>
-#include <utility>
-#include <vector>
+#include "utils.hpp"
 enum class TorrentObjectType {
     INT,
     DICT,
@@ -42,16 +30,6 @@ inline std::ostream& operator<<(std::ostream& out,TorrentObjectType tot) {
             break;
     }
     return out;
-}
-inline void printBinString(std::ostream& out,const std::string& str) {
-    for (auto c:str) {
-        if (std::isprint(c)) {
-            out<<c;
-        } else {
-            // out<<"\\0x"<<std::hex<<(int)(unsigned char)c<<std::dec;
-            out<<'.';
-        }
-    }
 }
 class TorrentObject;
 class TorrentObject {

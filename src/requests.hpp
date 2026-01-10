@@ -1,17 +1,5 @@
 #pragma once
-#include <cstring>
-#include <iomanip>
-#include <iostream>
-#include <netinet/in.h>
-#include <ostream>
-#include <sstream>
-#include <string>
-#include <vector>
-#include <sys/socket.h>
-#include <arpa/inet.h>
-#include <netdb.h>
-#include <unistd.h>
-#include <endian.h>
+#include "utils.hpp"
 struct url {
     std::string protocol;
     std::string domain;
@@ -19,10 +7,6 @@ struct url {
     std::string page;
     std::vector<std::string> params;
 };
-inline void error(std::string msg) {
-    std::cerr<<msg<<std::endl;
-    exit(1);
-}
 inline std::ostream& operator<<(std::ostream& out,const url& u) {
     out<<"protocol: "<<u.protocol<<std::endl;
     out<<"domain: "<<u.domain<<std::endl;
@@ -51,18 +35,6 @@ inline url getURL(const std::string& str) {
         out.domain=out.domain.substr(0,end);
     }
     return out;
-}
-inline std::string URLEncode(const std::string& input) {
-    std::ostringstream escaped;
-    escaped<<std::hex<<std::uppercase;
-    for (uint8_t c:input) {
-        if (std::isalnum(c)||c=='-'||c=='_'||c=='.'||c=='~') {
-            escaped<<(int8_t)c;
-        } else {
-            escaped<<'%'<<std::setfill('0')<<std::setw(2)<<(int32_t)c;
-        }
-    }
-    return escaped.str();
 }
 class UDPConnector {
 public:

@@ -1,15 +1,15 @@
 #pragma once
 #include "torrent.hpp"
 #include "requests.hpp"
-#include <vector>
-#include <string>
-#include <endian.h>
 
 struct PeerInfo {
     std::string ip;
     uint16_t port;
 };
-
+inline std::ostream& operator<<(std::ostream& out,const PeerInfo& pe) {
+    out<<"ip: "<<pe.ip<<", port: "<<pe.port<<std::endl;
+    return out;
+}
 class TrackerClient {
 public:
     static constexpr uint64_t PROTOCOL_ID=0x41727101980;

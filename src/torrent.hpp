@@ -1,45 +1,7 @@
 #pragma once
 #include "parser.hpp"
 #include "sha1.hpp"
-#include <cassert>
-#include <cstddef>
-#include <cstring>
-#include <fstream>
-#include <iomanip>
-#include <ios>
-#include <ostream>
-#include <string>
-#include <vector>
-inline char hex_char(uint8_t c) {
-    c &= 0xf;
-    return "0123456789abcdef"[c];
-}
-inline uint8_t byte_from_hex(char c) {
-    if (c>='0'&&c<='9') return c-'0';
-    if (c>='a'&&c<='f') return c-'a'+10;
-    if (c>='A'&&c<='F') return c-'A'+10;
-    assert(0);
-}
-inline std::string to_hex(const std::string& byte_str) {
-    std::string out;
-    out.reserve(byte_str.size()*2);
-    for (uint8_t c:byte_str) {
-        out += hex_char(c>>4);
-        out += hex_char(c);
-    }
-    return out;
-}
-inline std::string hex_to_bytes(const std::string& hex_str) {
-    if (hex_str.size()%2!=0) return ""; 
-    std::string out;
-    out.reserve(hex_str.size()/2);
-    for (size_t i=0;i<hex_str.size();i+=2) {
-        uint8_t high=byte_from_hex(hex_str[i]);
-        uint8_t low=byte_from_hex(hex_str[i+1]);
-        out+=static_cast<char>((high<<4)|low);
-    }
-    return out;
-}
+#include "utils.hpp"
 struct File {
     std::string name;
     size_t length;
