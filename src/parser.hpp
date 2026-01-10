@@ -1,8 +1,10 @@
+#pragma once
 #include <cassert>
 #include <cctype>
 #include <fstream>
 #include <ios>
 #include <iostream>
+#include <istream>
 #include <iterator>
 #include <map>
 #include <ostream>
@@ -18,7 +20,7 @@ enum class TorrentObjectType {
     END,
     INVALID,
 };
-std::ostream& operator<<(std::ostream& out,TorrentObjectType tot) {
+inline std::ostream& operator<<(std::ostream& out,TorrentObjectType tot) {
     switch (tot) {
         case TorrentObjectType::INT:
             out<<"INT"<<std::endl;
@@ -41,7 +43,7 @@ std::ostream& operator<<(std::ostream& out,TorrentObjectType tot) {
     }
     return out;
 }
-void printBinString(std::ostream& out,const std::string& str) {
+inline void printBinString(std::ostream& out,const std::string& str) {
     for (auto c:str) {
         if (std::isprint(c)) {
             out<<c;
@@ -130,25 +132,30 @@ public:
         }
         return ss.str();
     }
-    friend std::ifstream& operator>>(std::ifstream& file,TorrentObject& to) {
+    void decode(const std::string& str) {
+        std::stringstream ss;
+        ss<<str;
+        ss>>(*(this));
+    }
+    friend std::istream& operator>>(std::istream& in,TorrentObject& to) {
         char c;
-        file>>c;
+        in>>c;
         if (c=='i') {
             to.tot=TorrentObjectType::INT;
-            file>>to.value_int;
-            file>>c;
+            in>>to.value_int;
+            in>>c;
             assert(c=='e');
         } else if (c=='d') {
             to.tot=TorrentObjectType::DICT;
             while (true) {
                 TorrentObject key;
-                file>>key;
+                in>>key;
                 if (key.tot==TorrentObjectType::END) {
                     break;
                 } else {
                     assert(key.tot==TorrentObjectType::STR);
                     TorrentObject value;
-                    file>>value;
+                    in>>value;
                     to.value_dict[key.value_str]=value;
                 }
             }
@@ -156,7 +163,7 @@ public:
             to.tot=TorrentObjectType::LIST;
             TorrentObject t;
             do {
-                file>>t;
+                in>>t;
                 to.value_list.push_back(t);
             } while (t.tot!=TorrentObjectType::END);
             assert(to.value_list.size()!=0);
@@ -164,14 +171,14 @@ public:
         } else if (c>='0'&&c<='9') {
             to.tot=TorrentObjectType::STR;
             size_t str_size=c-'0';
-            while (file>>c&&c!=':') {
+            while (in>>c&&c!=':') {
                 assert(c>='0'&&c<='9');
                 str_size*=10;
                 str_size+=c-'0';
             }
             to.value_str.resize(str_size);
-            file.read(&to.value_str[0],str_size);
-            std::streamsize actual = file.gcount();
+            in.read(&to.value_str[0],str_size);
+            std::streamsize actual = in.gcount();
             assert(actual==str_size);
 
         } else if (c=='e') {
@@ -180,12 +187,12 @@ public:
             std::cout<<"\""<<c<<"\""<<std::endl;
             assert(false);
         }
-        return file;
+        return in;
     }
-    void print(std::ostream& out,int pad=0) const {
+    void print(std::ostream& out,size_t pad=0) const {
         std::string padding;
         padding.resize(pad);
-        for (int i=0;i<padding.size();i++) padding[i]=' ';
+        for (size_t i=0;i<padding.size();i++) padding[i]=' ';
         assert(tot!=TorrentObjectType::INVALID);
         if (tot==TorrentObjectType::DICT) {
             out<<padding<<"{\n";

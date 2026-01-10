@@ -1,11 +1,10 @@
-#include "torrent.cpp"
+#include "torrent.hpp"
+#include "trackerclient.hpp"
+#include <fstream>
+#include <ios>
 #include <iostream>
-#include <ostream>
-
-int main(int argc,char** argv) {
-    if (argc<2) return 1;
+int main(int argc, char** argv) {
     std::ifstream file(argv[1],std::ios::binary);
     TorrentFile tf(file);
-    std::cout<<tf;
-    // TorrentFile tf(file);
+    TrackerClient tc(tf);
 }
