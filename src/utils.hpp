@@ -42,7 +42,7 @@ inline void error(std::string msg) {
     exit(1);
 }
 template<typename T>
-std::ostream& operator<<(std::ostream& out,std::vector<T>& vec) {
+std::ostream& operator<<(std::ostream& out,const std::vector<T>& vec) {
     out<<"[ ";
     for (auto i:vec) {
         out<<i<<" ";

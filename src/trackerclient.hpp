@@ -7,7 +7,7 @@ struct PeerInfo {
     uint16_t port;
 };
 inline std::ostream& operator<<(std::ostream& out,const PeerInfo& pe) {
-    out<<"ip: "<<pe.ip<<", port: "<<pe.port<<std::endl;
+    out<<"{ ip: "<<pe.ip<<", port: "<<pe.port<<"}";
     return out;
 }
 class TrackerClient {
