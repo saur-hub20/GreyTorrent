@@ -1,10 +1,10 @@
 #pragma once
 
-#include <cassert>
 #include <cctype>
 #include <cstring>
 #include <cstdint>
 
+#include <stdexcept>
 #include <utility>
 
 #include <iomanip>
@@ -41,6 +41,7 @@ inline void error(std::string msg) {
     std::cerr<<msg<<std::endl;
     exit(1);
 }
+#define assert(statement) if (!(statement)) throw std::runtime_error("assertion: " #statement " failed.");
 template<typename T>
 std::ostream& operator<<(std::ostream& out,const std::vector<T>& vec) {
     out<<"[ ";
