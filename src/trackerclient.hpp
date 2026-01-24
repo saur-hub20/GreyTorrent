@@ -50,7 +50,7 @@ inline std::ostream& operator<<(std::ostream& out,const PeerInfo& pe) {
 }
 class Peers : public std::vector<PeerInfo> {
 public:
-    std::string self_id="-RM1101-123456789012";
+    std::string self_id="-TR2940-01w79fdf8k3i";
     Peers(const TorrentFile& tf): std::vector<PeerInfo>(), m_tf(tf) {
         for (auto i:tf.announce) {
             for (auto j:i) {
