@@ -71,9 +71,11 @@ class TCPConnector {
         dest_addr=new_dest_addr;
         return 1;
     }
-public:
     int32_t sock_fd=-1;
     sockaddr_in dest_addr;
+    int32_t timeout=0;
+public:
+
     TCPConnector() {}
     TCPConnector(url u) {
         sock_fd=socket(AF_INET,SOCK_STREAM,0);
@@ -111,11 +113,17 @@ public:
         uc.sendData(data);
         return uc;
     }
-    std::string receiveData(std::string& buffer,int32_t timeoutSeconds=5) const {
+    int32_t getTimeout() {
+        return timeout;
+    }
+    void setTimeout(int32_t t) {
         struct timeval tv;
-        tv.tv_sec=timeoutSeconds;
+        timeout=t;
+        tv.tv_sec=t;
         tv.tv_usec=0;
         setsockopt(sock_fd,SOL_SOCKET,SO_RCVTIMEO,&tv,sizeof(tv));
+    }
+    std::string receiveData(std::string& buffer,int32_t timeoutSeconds=5) const {
         size_t maxLen=buffer.size();
         socklen_t addrLen=sizeof(dest_addr);
         ssize_t received=recv(sock_fd,&buffer[0],maxLen,0);
@@ -131,15 +139,11 @@ public:
         uc.receiveData(data);
         return uc;
     }
-    friend const TCPConnector& operator>>(const TCPConnector& uc,std::pair<std::string&,int32_t> data) {
-        uc.receiveData(data.first,data.second);
-        return uc;
-    }
 };
 class UDPConnector {
-public:
-    int32_t sock_fd=-1;
+    int32_t sock_fd=-1,timeout=0;
     sockaddr_in dest_addr;
+public:
     UDPConnector(url u) {
         sock_fd=socket(AF_INET,SOCK_DGRAM,0);
         if (sock_fd<0) {
@@ -222,11 +226,17 @@ public:
         uc.sendData(data);
         return uc;
     }
-    std::string receiveData(std::string& buffer,int32_t timeoutSeconds=5) const {
+    int32_t getTimeout() {
+        return timeout;
+    }
+    void setTimeout(int32_t t) {
         struct timeval tv;
-        tv.tv_sec=timeoutSeconds;
+        timeout=t;
+        tv.tv_sec=t;
         tv.tv_usec=0;
         setsockopt(sock_fd,SOL_SOCKET,SO_RCVTIMEO,&tv,sizeof(tv));
+    }
+    std::string receiveData(std::string& buffer) const {
         size_t maxLen=buffer.size();
         socklen_t addrLen=sizeof(dest_addr);
         ssize_t received=recvfrom(sock_fd, &buffer[0], maxLen, 0,
@@ -242,10 +252,6 @@ public:
     }
     friend const UDPConnector& operator>>(const UDPConnector& uc,std::string& data) {
         uc.receiveData(data);
-        return uc;
-    }
-    friend const UDPConnector& operator>>(const UDPConnector& uc,std::pair<std::string&,int32_t> data) {
-        uc.receiveData(data.first,data.second);
         return uc;
     }
 };

@@ -1,9 +1,8 @@
 #pragma once
+#include "utils.hpp"
 #include "requests.hpp"
 #include "torrent.hpp"
 #include "trackerclient.hpp"
-#include "utils.hpp"
-#include <bitset>
 #include <endian.h>
 #include <iostream>
 #include <mutex>
@@ -37,7 +36,6 @@ struct Message {
 };
 struct Peer {
     PeerInfo pi;
-    std::vector<bool> has;
     TCPConnector con;
     std::string id,infoHash;
     bool choked=1;
@@ -51,7 +49,8 @@ struct Peer {
         con<<buf;
         std::string response;
         response.resize(68);
-        con>>std::pair<std::string&,int32_t>{response,0};
+        con.setTimeout(0);
+        con>>response;
         if (response.size()<68) {
             return false;
         }
@@ -86,21 +85,17 @@ struct Peer {
 };
 class DownloadHandler {
 public:
-    std::vector<Peer> peerlist;
-    std::mutex peer_m;
+    std::vector<bool> has;
     std::vector<std::thread> wow;
     DownloadHandler(Peers& ps,TorrentFile& tf) {
         for (auto& i : ps) {
             wow.push_back(std::thread([this, i, &ps, &tf]() {
                 Peer p(i, ps.self_id, tf.infoHash);
                 if (p.shakeHands()) {
-                    std::lock_guard<std::mutex> lock(peer_m);
-                    std::cout<<"handshake successful!"<<std::endl;
-                    peerlist.push_back(std::move(p));
-                }
+                    
+                } else return;
             }));
         }
-        std::cout<<"connected to "<<peerlist.size()<<" peers."<<std::endl;
     }
     ~DownloadHandler() {
         for (auto& i:wow) {

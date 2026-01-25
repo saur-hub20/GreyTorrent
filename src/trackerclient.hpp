@@ -96,7 +96,7 @@ private:
         std::memcpy(&connection_id,&response[8],8);
         return connection_id;
     }
-    void announce(const UDPConnector& conn,uint64_t connId) {
+    void announce(UDPConnector& conn,uint64_t connId) {
         uint32_t transactionId=htonl(static_cast<uint32_t>(same_rand()));
         std::string packet;
         packet.append(reinterpret_cast<char*>(&connId),8);
@@ -131,7 +131,8 @@ private:
         do {
             conn<<packet;
             response.resize(4096);
-            conn>>std::pair<std::string&,int32_t>(response,i);
+            conn.setTimeout(i);
+            conn>>response;
             j++;
             i*=2;
         } while (j<8&&response.size()==0);
