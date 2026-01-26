@@ -1,5 +1,4 @@
 #pragma once
-
 #include <cctype>
 #include <cstring>
 #include <cstdint>
@@ -24,7 +23,6 @@
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <endian.h>
-
 inline std::string URLEncode(const std::string& input) {
     std::ostringstream escaped;
     escaped<<std::hex<<std::uppercase;
@@ -61,7 +59,6 @@ inline void printBinString(std::ostream& out,const std::string& str) {
         }
     }
 }
-
 inline char hex_char(uint8_t c) {
     c &= 0xf;
     return "0123456789abcdef"[c];
@@ -80,6 +77,18 @@ inline std::string to_hex(const std::string& byte_str) {
         out += hex_char(c);
     }
     return out;
+}
+inline std::string binString(const std::string& str) {
+    std::string s;
+    for (auto c:str) {
+        if (std::isprint(c)) s+=c;
+        else {
+            s+="\\0x";
+            s+=hex_char(c>>4);
+            s+=hex_char(c);
+        }
+    }
+    return s;
 }
 inline std::string hex_to_bytes(const std::string& hex_str) {
     if (hex_str.size()%2!=0) return ""; 

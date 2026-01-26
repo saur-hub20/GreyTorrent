@@ -130,9 +130,9 @@ private:
         std::string response;
         do {
             conn<<packet;
-            response.resize(4096);
+            response.resize(8192);
             conn.setTimeout(i);
-            conn>>response;
+            conn.receiveData(response);
             j++;
             i*=2;
         } while (j<8&&response.size()==0);

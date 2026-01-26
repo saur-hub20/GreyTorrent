@@ -12,5 +12,10 @@ int main(int argc, char** argv) {
     std::cout<<"fetching peers..."<<std::endl;
     Peers ps(tf);
     std::cout<<"fetched."<<std::endl;
-    DownloadHandler dh(ps,tf);
+    channel ch;
+    std::thread t(handlePackets,std::ref(tf),std::ref(ch));
+    DownloadHandler dh(ps,tf,ch);
+    char c;
+    std::cin>>c;
+    t.join();
 }
